@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mis Notas</title>
+    <style>
+      /* ── Reset & Base ─────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #0f1117;
+        color: #e0e0e0;
+        min-height: 100vh;
+      }
+
+      /* ── Modal API Key ────────────────────────────────── */
+      #overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 999;
+      }
+      #overlay.oculto {
+        display: none;
+      }
+
+      .modal {
+        background: #1e1e2e;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 40px 36px;
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      }
+      .modal-icono {
+        font-size: 2.8rem;
+        margin-bottom: 12px;
+      }
+      .modal h2 {
+        font-size: 1.35rem;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+      .modal p {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.45);
+        margin-bottom: 28px;
+      }
+      .modal label {
+        display: block;
+        text-align: left;
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 6px;
+      }
+      .modal input {
+        width: 100%;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s;
+        margin-bottom: 8px;
+      }
+      .modal input:focus {
+        border-color: #7c6af7;
+      }
+      #modal-error {
+        font-size: 0.8rem;
+        color: #f97676;
+        min-height: 18px;
+        margin-bottom: 14px;
+        text-align: left;
+      }
+      .btn-primary {
+        width: 100%;
+        padding: 12px;
+        background: #7c6af7;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn-primary:hover {
+        background: #6254d4;
+      }
+
+      /* ── App principal ───────────────────────────────── */
+      #app {
+        display: none;
+      }
+      #app.visible {
+        display: block;
+      }
+
+      header {
+        background: #1a1a2e;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 16px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header h1 {
+        font-size: 1.2rem;
+        color: #fff;
+      }
+      .btn-logout {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: rgba(255, 255, 255, 0.5);
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-logout:hover {
+        border-color: #f97676;
+        color: #f97676;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 36px 24px;
+      }
+
+      /* ── Formulario nueva nota ───────────────────────── */
+      .form-nota {
+        background: #1e1e2e;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 24px 28px;
+        margin-bottom: 36px;
+      }
+      .form-nota h2 {
+        font-size: 1rem;
+        color: #fff;
+        margin-bottom: 18px;
+      }
+      .form-row {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+      }
+      .form-group label {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .form-group input,
+      .form-group textarea {
+        padding: 11px 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 0.9rem;
+        outline: none;
+        font-family: inherit;
+        transition: border-color 0.2s;
+        resize: none;
+      }
+      .form-group input:focus,
+      .form-group textarea:focus {
+        border-color: #7c6af7;
+      }
+      #form-error {
+        font-size: 0.8rem;
+        color: #f97676;
+        min-height: 16px;
+        margin-bottom: 12px;
+      }
+      .btn-agregar {
+        padding: 10px 24px;
+        background: #7c6af7;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .btn-agregar:hover {
+        background: #6254d4;
+      }
+
+      /* ── Grid de notas ───────────────────────────────── */
+      .seccion-titulo {
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.3);
+        margin-bottom: 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 18px;
+      }
+      .card {
+        background: #1e1e2e;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+      }
+      .card.completada {
+        border-left: 4px solid #2ecc71;
+      }
+      .card.pendiente {
+        border-left: 4px solid #7c6af7;
+      }
+
+      .badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+        width: fit-content;
+      }
+      .badge.ok {
+        background: rgba(46, 204, 113, 0.15);
+        color: #2ecc71;
+      }
+      .badge.pen {
+        background: rgba(124, 106, 247, 0.2);
+        color: #a99af7;
+      }
+
+      .card-titulo {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: #fff;
+      }
+      .card-desc {
+        font-size: 0.83rem;
+        color: rgba(255, 255, 255, 0.45);
+        line-height: 1.6;
+        flex: 1;
+      }
+
+      .card-acciones {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .btn-card {
+        flex: 1;
+        padding: 8px;
+        border: none;
+        border-radius: 7px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn-card:hover {
+        opacity: 0.75;
+      }
+      .btn-completar {
+        background: rgba(46, 204, 113, 0.12);
+        color: #2ecc71;
+      }
+      .btn-eliminar {
+        background: rgba(249, 118, 118, 0.12);
+        color: #f97676;
+      }
+
+      .empty {
+        text-align: center;
+        padding: 60px 0;
+        color: rgba(255, 255, 255, 0.2);
+        font-size: 0.95rem;
+      }
+
+      /* ── Barra de búsqueda y filtros ──────────────────── */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .search-box {
+        flex: 1;
+        min-width: 220px;
+        display: flex;
+        gap: 8px;
+      }
+      .search-box input {
+        flex: 1;
+        padding: 10px 14px;
+        background: #1a1d27;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .search-box input:focus {
+        border-color: #7c6af7;
+      }
+      .filtros {
+        display: flex;
+        gap: 6px;
+      }
+      .btn-filtro {
+        padding: 9px 14px;
+        background: #1a1d27;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-filtro:hover {
+        border-color: #7c6af7;
+        color: #fff;
+      }
+      .btn-filtro.activo {
+        background: #7c6af7;
+        border-color: #7c6af7;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── Modal: ingresar API Key ───────────────────── -->
+    <div id="overlay">
+      <div class="modal">
+        <div class="modal-icono">🔑</div>
+        <h2>Ingresa tu API Key : 1254645654</h2>
+        <p>Necesitas la clave para acceder a tus notas</p>
+        <label for="input-key">API Key</label>
+        <input
+          type="password"
+          id="input-key"
+          placeholder="••••••••••"
+          autocomplete="off"
+        />
+        <div id="modal-error"></div>
+        <button class="btn-primary" onclick="validarKey()">Acceder →</button>
+      </div>
+    </div>
+
+    <div id="app">
+      <header>
+        <h1>📝 Mis Notas</h1>
+        <button class="btn-logout" onclick="cerrarSesion()">Cambiar Key</button>
+      </header>
+
+      <div class="container">
+        <div class="form-nota">
+          <h2>➕ Nueva nota</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-titulo">Título</label>
+              <input
+                type="text"
+                id="input-titulo"
+                placeholder="Ej: Estudiar para el examen"
+                maxlength="100"
+              />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-desc">Descripción</label>
+              <textarea
+                id="input-desc"
+                rows="3"
+                placeholder="Detalles opcionales..."
+                maxlength="500"
+              ></textarea>
+            </div>
+          </div>
+          <div id="form-error"></div>
+          <button class="btn-agregar" onclick="crearNota()">
+            Guardar nota
+          </button>
+        </div>
+
+        <!-- Búsqueda y filtro por estado -->
+        <div class="toolbar">
+          <div class="search-box">
+            <input
+              type="text"
+              id="input-buscar"
+              placeholder="🔍 Buscar tarea por título o descripción (incluye completadas)..."
+              oninput="cargarNotas()"
+            />
+          </div>
+          <div class="filtros">
+            <button class="btn-filtro activo" data-estado="pendientes" onclick="cambiarFiltro('pendientes', this)">
+              ⏳ Pendientes
+            </button>
+            <button class="btn-filtro" data-estado="completadas" onclick="cambiarFiltro('completadas', this)">
+              ✅ Completadas
+            </button>
+            <button class="btn-filtro" data-estado="todas" onclick="cambiarFiltro('todas', this)">
+              📋 Todas
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de notas -->
+        <p class="seccion-titulo" id="conteo">0 notas</p>
+        <div class="grid" id="grid-notas"></div>
+        <div class="empty" id="empty" style="display: none">
+          No tienes notas aún. ¡Crea la primera! 👆
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let API_KEY = localStorage.getItem("notas_api_key") || "";
+      let estadoActual = "pendientes";
+
+      function cambiarFiltro(estado, btn) {
+        estadoActual = estado;
+        document.querySelectorAll(".btn-filtro").forEach((b) => b.classList.remove("activo"));
+        if (btn) btn.classList.add("activo");
+        cargarNotas();
+      }
+
+      // ── Arranque ──────────────────────────────────────────────
+      window.addEventListener("DOMContentLoaded", () => {
+        if (API_KEY) iniciarApp();
+      });
+
+      // ── Validar Key ───────────────────────────────────────────
+      async function validarKey() {
+        const key = document.getElementById("input-key").value.trim();
+        const errEl = document.getElementById("modal-error");
+
+        if (!key) {
+          errEl.textContent = "Ingresa la API Key.";
+          return;
+        }
+
+        errEl.textContent = "";
+
+        // Prueba hacer un GET a la API con la key
+        const res = await fetch("/api/tareas", {
+          headers: { "x-api-key": key },
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          errEl.textContent = "⚠ API Key incorrecta. Intenta de nuevo.";
+          return;
+        }
+
+        API_KEY = key;
+        localStorage.setItem("notas_api_key", API_KEY);
+        iniciarApp();
+      }
+
+      // Permite presionar Enter en el campo de key
+      document.getElementById("input-key").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") validarKey();
+      });
+
+      // ── Iniciar App ───────────────────────────────────────────
+      function iniciarApp() {
+        document.getElementById("overlay").classList.add("oculto");
+        document.getElementById("app").classList.add("visible");
+        cargarNotas();
+      }
+
+      // ── Cerrar / cambiar key ──────────────────────────────────
+      function cerrarSesion() {
+        localStorage.removeItem("notas_api_key");
+        API_KEY = "";
+        document.getElementById("overlay").classList.remove("oculto");
+        document.getElementById("app").classList.remove("visible");
+        document.getElementById("input-key").value = "";
+        document.getElementById("modal-error").textContent = "";
+      }
+
+      // ── API helper ────────────────────────────────────────────
+      async function api(url, opciones = {}) {
+        return fetch(url, {
+          ...opciones,
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": API_KEY,
+            ...(opciones.headers || {}),
+          },
+        });
+      }
+
+      // ── Cargar notas ──────────────────────────────────────────
+      async function cargarNotas() {
+        const buscar = document.getElementById("input-buscar")?.value.trim() || "";
+        const params = new URLSearchParams();
+
+        // Si hay búsqueda, buscamos en todas las tareas (incluidas completadas) para verificar si existen en la BD
+        if (buscar) {
+          params.set("buscar", buscar);
+          params.set("estado", "todas");
+        } else {
+          params.set("estado", estadoActual);
+        }
+
+        const res = await api(`/api/tareas?${params.toString()}`);
+        if (!res.ok) {
+          cerrarSesion();
+          return;
+        }
+        const tareas = await res.json();
+        renderNotas(tareas, buscar);
+      }
+
+      // ── Crear nota ────────────────────────────────────────────
+      async function crearNota() {
+        const titulo = document.getElementById("input-titulo").value.trim();
+        const descripcion = document.getElementById("input-desc").value.trim();
+        const errEl = document.getElementById("form-error");
+
+        errEl.textContent = "";
+
+        const res = await api("/api/tareas", {
+          method: "POST",
+          body: JSON.stringify({ titulo, descripcion }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          errEl.textContent = data.errores
+            ? data.errores.join(" | ")
+            : data.error;
+          return;
+        }
+
+        document.getElementById("input-titulo").value = "";
+        document.getElementById("input-desc").value = "";
+        cargarNotas();
+      }
+
+      // ── Alternar completado ───────────────────────────────────
+      async function completar(id) {
+        await api(`/api/tareas/${id}/completar`, { method: "PATCH" });
+        cargarNotas();
+      }
+
+      // ── Eliminar nota ─────────────────────────────────────────
+      async function eliminar(id) {
+        if (!confirm("¿Eliminar esta nota?")) return;
+        await api(`/api/tareas/${id}`, { method: "DELETE" });
+        cargarNotas();
+      }
+
+      // ── Renderizar notas ──────────────────────────────────────
+      function renderNotas(tareas, buscar = "") {
+        const grid = document.getElementById("grid-notas");
+        const empty = document.getElementById("empty");
+        const conteo = document.getElementById("conteo");
+
+        conteo.textContent = `${tareas.length} nota${tareas.length !== 1 ? "s" : ""}`;
+
+        if (tareas.length === 0) {
+          grid.innerHTML = "";
+          if (buscar) {
+            empty.textContent = `No se encontraron tareas que coincidan con "${buscar}".`;
+          } else if (estadoActual === "completadas") {
+            empty.textContent = "No tienes tareas completadas aún.";
+          } else {
+            empty.textContent = "No tienes notas pendientes. ¡Crea una o revisa las completadas! 👆";
+          }
+          empty.style.display = "block";
+          return;
+        }
+
+        empty.style.display = "none";
+        grid.innerHTML = tareas
+          .map(
+            (t) => `
+        <div class="card ${t.completado ? "completada" : "pendiente"}">
+          <span class="badge ${t.completado ? "ok" : "pen"}">
+            ${t.completado ? "✅ Completada" : "⏳ Pendiente"}
+          </span>
+          <p class="card-titulo">${escapeHtml(t.titulo)}</p>
+          <p class="card-desc">${escapeHtml(t.descripcion) || "<em>Sin descripción.</em>"}</p>
+          <div class="card-acciones">
+            <button class="btn-card btn-completar" onclick="completar(${t.id})">
+              ${t.completado ? "↩ Marcar pendiente" : "✅ Completar"}
+            </button>
+            <button class="btn-card btn-eliminar" onclick="eliminar(${t.id})">
+              🗑 Eliminar
+            </button>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        if (!str) return "";
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+html
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+    title Nota ##{tarea.id}
+    style.
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f1117;
+        color: #e0e0e0;
+        min-height: 100vh;
+      }
+      header {
+        background: #1a1a2e;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 16px 32px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      header a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.9rem; }
+      header a:hover { color: #fff; }
+      header span { color: rgba(255,255,255,0.2); }
+      .container { max-width: 600px; margin: 60px auto; padding: 0 24px; }
+      .card {
+        background: #1e1e2e;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 32px;
+      }
+      .nota-id { font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-bottom: 8px; }
+      .nota-titulo { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 12px; }
+      .nota-desc { font-size: 0.95rem; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 24px; }
+      .badge {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 24px;
+      }
+      .completada { background: rgba(46,204,113,0.15); color: #2ecc71; }
+      .pendiente  { background: rgba(233,69,96,0.15);  color: #e94560; }
+      .acciones { display: flex; gap: 12px; }
+      .btn {
+        flex: 1;
+        padding: 11px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn:hover { opacity: 0.75; }
+      .btn-completar { background: rgba(46,204,113,0.15); color: #2ecc71; }
+      .btn-eliminar  { background: rgba(233,69,96,0.15);  color: #e94560; }
+  body
+    header
+      a(href='/vista/notas') ← Notas
+      span /
+      span Nota \###{tarea.id}
+    .container
+      .card
+        p.nota-id Nota \###{tarea.id}
+        h1.nota-titulo= tarea.titulo
+        p.nota-desc= tarea.descripcion || 'Sin descripción.'
+        span.badge(class=tarea.completado ? 'completada' : 'pendiente')
+          | #{tarea.completado ? '✅ Completada' : '⏳ Pendiente'}
+        .acciones
+          form(method='POST' action=`/api/tareas/${tarea.id}/completar`)
+            input(type='hidden' name='_method' value='PATCH')
+            button.btn.btn-completar(type='submit')
+              | #{tarea.completado ? '↩ Marcar Pendiente' : '✅ Marcar Completada'}
+          form(method='POST' action=`/api/tareas/${tarea.id}`)
+            input(type='hidden' name='_method' value='DELETE')
+            button.btn.btn-eliminar(type='submit') 🗑 Eliminar

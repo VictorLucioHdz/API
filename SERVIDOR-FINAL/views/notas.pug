@@ -1,0 +1,109 @@
+html
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+    title Mis Notas
+    style.
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f1117;
+        color: #e0e0e0;
+        min-height: 100vh;
+      }
+      header {
+        background: #1a1a2e;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding: 16px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header h1 { font-size: 1.3rem; color: #fff; }
+      header a {
+        color: rgba(255,255,255,0.5);
+        text-decoration: none;
+        font-size: 0.85rem;
+        border: 1px solid rgba(255,255,255,0.15);
+        padding: 6px 14px;
+        border-radius: 6px;
+        transition: all 0.2s;
+      }
+      header a:hover { color: #fff; border-color: #e94560; }
+      .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+        margin-top: 28px;
+      }
+      .card {
+        background: #1e1e2e;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+      .card.completada { border-left: 4px solid #2ecc71; }
+      .card.pendiente  { border-left: 4px solid #e94560; }
+      .card-titulo { font-size: 1rem; font-weight: 600; color: #fff; }
+      .card-desc { font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+      .badge {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        width: fit-content;
+      }
+      .badge.ok  { background: rgba(46,204,113,0.15); color: #2ecc71; }
+      .badge.pen { background: rgba(233,69,96,0.15);  color: #e94560; }
+      .acciones { display: flex; gap: 8px; margin-top: 6px; }
+      .btn {
+        flex: 1;
+        padding: 7px;
+        border: none;
+        border-radius: 7px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .btn:hover { opacity: 0.8; }
+      .btn-completar { background: rgba(46,204,113,0.15); color: #2ecc71; }
+      .btn-eliminar  { background: rgba(233,69,96,0.15);  color: #e94560; }
+      .empty {
+        text-align: center;
+        color: rgba(255,255,255,0.3);
+        font-size: 1rem;
+        margin-top: 60px;
+      }
+      .section-title { font-size: 0.85rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; }
+  body
+    header
+      h1 📝 Mis Notas
+      a(href='/logout') Cerrar sesión
+    .container
+      p.section-title #{tareas.length} nota#{tareas.length !== 1 ? 's' : ''}
+      if tareas.length === 0
+        p.empty No tienes notas aún.
+      else
+        .grid
+          each tarea in tareas
+            .card(class=tarea.completado ? 'completada' : 'pendiente')
+              span.badge(class=tarea.completado ? 'ok' : 'pen')
+                | #{tarea.completado ? '✅ Completada' : '⏳ Pendiente'}
+              p.card-titulo= tarea.titulo
+              p.card-desc= tarea.descripcion || 'Sin descripción.'
+              .acciones
+                form(method='POST' action=`/api/tareas/${tarea.id}/completar`)
+                  input(type='hidden' name='_method' value='PATCH')
+                  button.btn.btn-completar(type='submit')
+                    | #{tarea.completado ? '↩ Pendiente' : '✅ Completar'}
+                form(method='POST' action=`/api/tareas/${tarea.id}`)
+                  input(type='hidden' name='_method' value='DELETE')
+                  button.btn.btn-eliminar(type='submit') 🗑 Eliminar
