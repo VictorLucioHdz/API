@@ -52,22 +52,30 @@ const swaggerOptions = {
 const swaggerUiOptions = {
   customSiteTitle: 'API de Tareas — Documentación',
   customCss: `
-    body { background-color: #0f1117; color: #e0e0e0; }
-    .swagger-ui .topbar { background-color: #161925; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .swagger-ui .topbar .download-url-wrapper .select-label select { background: #1e2230; color: #fff; border-color: #7c6af7; }
-    .swagger-ui .info .title, .swagger-ui .info h1, .swagger-ui .info h2, .swagger-ui .info h3,
+    body { background: radial-gradient(circle at top right, #1b1f36 0%, #0f1117 55%); color: #e2e8f0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    .swagger-ui .topbar { background: rgba(22, 25, 37, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(124, 106, 247, 0.25); padding: 10px 0; }
+    .swagger-ui .topbar .download-url-wrapper .select-label select { background: #1e2230; color: #fff; border: 1px solid #7c6af7; border-radius: 8px; }
+    .swagger-ui .info { margin: 30px 0; padding: 24px; background: rgba(24, 27, 38, 0.75); border: 1px solid rgba(124, 106, 247, 0.2); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .swagger-ui .info .title { color: #fff !important; font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
+    .swagger-ui .info h1, .swagger-ui .info h2, .swagger-ui .info h3,
     .swagger-ui .opblock-tag, .swagger-ui .opblock .opblock-summary-path,
     .swagger-ui .opblock .opblock-summary-description, .swagger-ui table thead tr th,
     .swagger-ui .parameter__name, .swagger-ui .response-col_status, .swagger-ui .tab li { color: #e6e6f0 !important; }
-    .swagger-ui .info p, .swagger-ui .parameter__type, .swagger-ui .response-col_description { color: #a0a4b8 !important; }
-    .swagger-ui .scheme-container { background: #161925; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .swagger-ui .opblock { background: #181b26; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); }
-    .swagger-ui .opblock .opblock-section-header { background: #1e2230; }
-    .swagger-ui .btn.authorize { color: #7c6af7; border-color: #7c6af7; }
-    .swagger-ui .btn.authorize svg { fill: #7c6af7; }
-    .swagger-ui .btn.execute { background-color: #7c6af7; border-color: #7c6af7; }
-    .swagger-ui input, .swagger-ui textarea, .swagger-ui select { background: #12141c !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.15) !important; }
-    .swagger-ui .modal-ux { background: #181b26; border: 1px solid rgba(255,255,255,0.12); color: #e0e0e0; }
+    .swagger-ui .info p, .swagger-ui .parameter__type, .swagger-ui .response-col_description { color: #a0a8c0 !important; }
+    .swagger-ui .info table { width: 100%; border-collapse: collapse; margin-top: 16px; border-radius: 10px; overflow: hidden; background: #12141e; border: 1px solid rgba(255,255,255,0.08); }
+    .swagger-ui .info table th { background: rgba(124, 106, 247, 0.18); color: #fff !important; text-align: left; padding: 10px 14px; font-weight: 600; }
+    .swagger-ui .info table td { padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.06); color: #cbd5e1 !important; }
+    .swagger-ui .info table tr:hover td { background: rgba(124, 106, 247, 0.08); }
+    .swagger-ui .info code { background: #1e2235; color: #a5b4fc; padding: 3px 7px; border-radius: 6px; font-size: 0.85em; }
+    .swagger-ui .scheme-container { background: rgba(22, 25, 37, 0.8); box-shadow: none; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 16px 0; }
+    .swagger-ui .opblock { background: rgba(24, 27, 38, 0.85); border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px; transition: transform 0.15s ease, border-color 0.15s ease; }
+    .swagger-ui .opblock:hover { border-color: rgba(124, 106, 247, 0.45); transform: translateY(-1px); }
+    .swagger-ui .opblock .opblock-section-header { background: #1e2230; border-radius: 8px 8px 0 0; }
+    .swagger-ui .btn.authorize { color: #a5b4fc; border-color: #7c6af7; border-radius: 8px; font-weight: 600; }
+    .swagger-ui .btn.authorize svg { fill: #a5b4fc; }
+    .swagger-ui .btn.execute { background: linear-gradient(135deg, #7c6af7, #5b46e5); border: none; border-radius: 8px; font-weight: 600; }
+    .swagger-ui input, .swagger-ui textarea, .swagger-ui select { background: #12141c !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.15) !important; border-radius: 6px !important; }
+    .swagger-ui .modal-ux { background: #181b26; border: 1px solid rgba(124, 106, 247, 0.35); border-radius: 14px; color: #e0e0e0; }
     .swagger-ui .modal-ux-header h3 { color: #fff; }
   `
 };
