@@ -21,6 +21,7 @@ const swaggerOptions = {
       description: 'API REST para gestionar tareas con MySQL, búsqueda y filtro por estado.'
     },
     servers: [
+      { url: 'https://api-production-c250f1f3.up.railway.app/api/tareas', description: 'Servidor en producción (Railway)' },
       { url: 'http://localhost:3000/api/tareas', description: 'Servidor local' }
     ],
     components: {
