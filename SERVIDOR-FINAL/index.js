@@ -18,7 +18,17 @@ const swaggerOptions = {
     info: {
       title: 'API de Tareas',
       version: '1.0.0',
-      description: 'API REST para gestionar tareas con MySQL, búsqueda y filtro por estado.'
+      description: `API REST para gestionar tareas con MySQL, búsqueda y filtro por estado.
+
+| Tipo de método | Ejemplo de la ruta que se usa |
+| :--- | :--- |
+| **GET** (todas) | \`https://api-production-c250f1f3.up.railway.app/api/tareas/\` |
+| **GET** (filtrar/buscar) | \`https://api-production-c250f1f3.up.railway.app/api/tareas/?estado=pendientes&buscar=Node\` |
+| **GET** (por ID) | \`https://api-production-c250f1f3.up.railway.app/api/tareas/1\` |
+| **POST** (crear) | \`https://api-production-c250f1f3.up.railway.app/api/tareas/\` |
+| **PATCH** (editar) | \`https://api-production-c250f1f3.up.railway.app/api/tareas/1\` |
+| **PATCH** (completar) | \`https://api-production-c250f1f3.up.railway.app/api/tareas/1/completar\` |
+| **DELETE** (eliminar) | \`https://api-production-c250f1f3.up.railway.app/api/tareas/1\` |`
     },
     servers: [
       { url: 'https://api-production-c250f1f3.up.railway.app/api/tareas', description: 'Servidor en producción (Railway)' },
