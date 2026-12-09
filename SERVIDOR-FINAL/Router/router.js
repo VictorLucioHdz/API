@@ -307,16 +307,18 @@ router.patch('/:id/completar', async (req, res) => {
  */
 router.delete('/:id', async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (Number.isNaN(id)) return res.status(400).json({ error: 'ID inválido.' });
+    const parametro = decodeURIComponent(req.params.id).trim();
+    const esId = /^\d+$/.test(parametro);
 
     const [rows] = await pool.query(
-      'SELECT id, titulo, descripcion, completado, creado_en FROM tareas WHERE id = ?',
-      [id]
+      esId
+        ? 'SELECT id, titulo, descripcion, completado, creado_en FROM tareas WHERE id = ?'
+        : 'SELECT id, titulo, descripcion, completado, creado_en FROM tareas WHERE titulo = ? LIMIT 1',
+      [esId ? Number(parametro) : parametro]
     );
     if (rows.length === 0) return res.status(404).json({ error: 'Tarea no encontrada.' });
 
-    await pool.query('DELETE FROM tareas WHERE id = ?', [id]);
+    await pool.query('DELETE FROM tareas WHERE id = ?', [rows[0].id]);
     res.status(200).json({ mensaje: 'Tarea eliminada correctamente.', tarea: formatearTarea(rows[0]) });
   } catch (err) {
     console.error(err);
