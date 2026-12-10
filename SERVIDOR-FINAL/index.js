@@ -51,9 +51,30 @@ const swaggerOptions = {
 
 const swaggerUiOptions = {
   customSiteTitle: 'API de Tareas — Documentación',
+  customJsStr: `
+    window.addEventListener('DOMContentLoaded', () => {
+      const header = document.createElement('div');
+      header.innerHTML = \`
+        <div style="max-width:1460px;margin:20px auto 0;padding:24px 28px;background:linear-gradient(135deg,#1e1b4b 0%,#181b26 100%);border:1px solid rgba(124,106,247,0.35);border-radius:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 12px 32px rgba(0,0,0,0.4);font-family:'Inter','Segoe UI',system-ui,sans-serif;">
+          <div>
+            <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,0.15);color:#34d399;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:10px;border:1px solid rgba(52,211,153,0.3);">
+              <span style="width:8px;height:8px;background:#34d399;border-radius:50%;display:inline-block;"></span>
+              ONLINE EN RAILWAY
+            </div>
+            <h1 style="margin:0;color:#fff;font-size:26px;font-weight:700;letter-spacing:-0.5px;">API de Tareas — Documentación</h1>
+            <p style="margin:6px 0 0;color:#a5b4fc;font-size:14px;">Base URL: <code style="background:#0f1117;padding:3px 8px;border-radius:6px;color:#e2e8f0;">https://api-production-c250f1f3.up.railway.app/api/tareas</code></p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <a href="/" style="text-decoration:none;background:rgba(255,255,255,0.08);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,0.12);">Ver Vista Web</a>
+          </div>
+        </div>
+      \`;
+      document.body.prepend(header);
+    });
+  `,
   customCss: `
     body { background: radial-gradient(circle at top right, #1b1f36 0%, #0f1117 55%); color: #e2e8f0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
-    .swagger-ui .topbar { background: rgba(22, 25, 37, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(124, 106, 247, 0.25); padding: 10px 0; }
+    .swagger-ui .topbar { display: none; }
     .swagger-ui .topbar .download-url-wrapper .select-label select { background: #1e2230; color: #fff; border: 1px solid #7c6af7; border-radius: 8px; }
     .swagger-ui .info { margin: 30px 0; padding: 24px; background: rgba(24, 27, 38, 0.75); border: 1px solid rgba(124, 106, 247, 0.2); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
     .swagger-ui .info .title { color: #fff !important; font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
